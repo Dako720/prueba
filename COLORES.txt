@@ -1,0 +1,77 @@
+// ===============================
+// COLORES SIN REPETIR DESDE PALETA
+// ===============================
+
+// --- CONFIGURA TU PALETA ---
+// Cada color: [R, G, B]
+
+var palette = [
+    [255, 83, 83],
+    [255, 194, 68],
+    [126, 217, 87],
+    [68, 170, 255],
+    [186, 126, 255]
+];
+
+// --------------------------------------------------
+
+function shuffle(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+    return array;
+}
+
+function arrayToRGB(arr) {
+    var col = new RGBColor();
+    col.red = arr[0];
+    col.green = arr[1];
+    col.blue = arr[2];
+    return col;
+}
+
+function applyNonRepeatingColors() {
+
+    if (app.documents.length === 0) {
+        alert("No hay ningún documento abierto.");
+        return;
+    }
+
+    var sel = app.activeDocument.selection;
+
+    if (sel.length === 0) {
+        alert("No hay objetos seleccionados.");
+        return;
+    }
+
+    if (sel.length > palette.length) {
+        alert(
+            "Hay más objetos (" + sel.length + ") que colores en la paleta (" + palette.length + ").\n" +
+            "Agrega más colores a la paleta."
+        );
+        return;
+    }
+
+    // Mezclar la paleta
+    var shuffledPalette = shuffle(palette.slice());
+
+    // Asignar colores sin repetir
+    for (var i = 0; i < sel.length; i++) {
+        var item = sel[i];
+        var rgb = arrayToRGB(shuffledPalette[i]);
+
+        try {
+            item.filled = true;
+            item.fillColor = rgb;
+        } catch (e) {
+            $.writeln("Error aplicando color: " + e);
+        }
+    }
+
+    alert("¡Colores aplicados sin repetir!");
+}
+
+applyNonRepeatingColors();
